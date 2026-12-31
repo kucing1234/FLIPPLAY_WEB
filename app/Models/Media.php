@@ -36,6 +36,7 @@ class Media extends Model
         'chapters',
         'author',
         'country',
+        'thumbnail',
     ];
 
     protected function casts(): array

@@ -64,5 +64,7 @@ class DatabaseSeeder extends Seeder
         $user->media()->syncWithoutDetaching(
             Media::query()->whereIn('title', ['Frieren: Beyond Journey\'s End', 'Vagabond'])->pluck('id'),
         );
+
+        $this->call(CreatorSeeder::class);
     }
 }

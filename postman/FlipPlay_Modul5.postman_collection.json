@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "FlipPlay Modul 5 - JWT RBAC Upload",
+    "description": "AUTH, USER, and CREATOR scenarios for Modul 5.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "userToken", "value": "" },
+    { "key": "creatorToken", "value": "" },
+    { "key": "creatorMediaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "Register success (role stays user)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"postman-{{$guid}}@example.test\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register validation failure",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login regular user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dru@example.test\",\n  \"password\": \"password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Login returns token', function () { pm.response.to.have.status(200); pm.collectionVariables.set('userToken', pm.response.json().token); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login wrong password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dru@example.test\",\n  \"password\": \"wrong-password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login creator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"11223344\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Creator login returns token', function () { pm.response.to.have.status(200); pm.collectionVariables.set('creatorToken', pm.response.json().token); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Me success",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Me without token",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout user",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/auth/logout" }
+        },
+        {
+          "name": "Me after logout",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "USER",
+      "item": [
+        {
+          "name": "Creator list denied for user (403)",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/creator/media" }
+        }
+      ]
+    },
+    {
+      "name": "CREATOR",
+      "item": [
+        {
+          "name": "Creator list without token (401)",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/creator/media" }
+        },
+        {
+          "name": "Creator list success",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media" }
+        },
+        {
+          "name": "Create with thumbnail",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "title", "value": "Postman Creator {{$guid}}", "type": "text" },
+              { "key": "type", "value": "anime", "type": "text" },
+              { "key": "genre", "value": "Fantasy", "type": "text" },
+              { "key": "year", "value": "2026", "type": "text" },
+              { "key": "rating", "value": "9.2", "type": "text" },
+              { "key": "episodes", "value": "12", "type": "text" },
+              { "key": "studio", "value": "Postman Studio", "type": "text" },
+              { "key": "thumbnail", "type": "file", "src": [] }
+            ] },
+            "url": "{{baseUrl}}/creator/media"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Created', function () { pm.response.to.have.status(201); pm.collectionVariables.set('creatorMediaId', pm.response.json().data.id); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create validation failure",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/creator/media" }
+        },
+        {
+          "name": "Create PDF rejection",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "body": { "mode": "formdata", "formdata": [
+            { "key": "title", "value": "PDF Rejection", "type": "text" }, { "key": "type", "value": "manga", "type": "text" }, { "key": "genre", "value": "Test", "type": "text" }, { "key": "year", "value": "2026", "type": "text" }, { "key": "thumbnail", "type": "file", "src": [] }
+          ] }, "url": "{{baseUrl}}/creator/media" }
+        },
+        {
+          "name": "Show creator media",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" }
+        },
+        {
+          "name": "Show missing media (404)",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media/999999999" }
+        },
+        {
+          "name": "Update with new thumbnail (POST + _method=PATCH)",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "body": { "mode": "formdata", "formdata": [
+            { "key": "_method", "value": "PATCH", "type": "text" }, { "key": "rating", "value": "9.8", "type": "text" }, { "key": "thumbnail", "type": "file", "src": [] }
+          ] }, "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" }
+        },
+        {
+          "name": "Delete creator media",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" }
+        },
+        {
+          "name": "Delete missing media (404)",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media/999999999" }
+        }
+      ]
+    }
+  ]
+}

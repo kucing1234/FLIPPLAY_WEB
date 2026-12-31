@@ -8,7 +8,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "127.0.0.1:8000"
+      "value": "http://127.0.0.1:8000/api"
     },
     {
       "key": "userId",
@@ -20,6 +20,18 @@
     },
     {
       "key": "mediaTitle",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "creatorToken",
+      "value": ""
+    },
+    {
+      "key": "creatorMediaId",
       "value": ""
     }
   ],

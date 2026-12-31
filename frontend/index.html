@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">F</span>FlipPlay</a>
+    <nav id="main-nav"></nav>
+  </header>
+  <main>
+    <div id="flash" class="flash" hidden></div>
+    <section id="featured" class="featured" hidden>
+      <img id="featured-image" class="featured-image" alt="">
+      <div class="featured-scrim"></div>
+      <div class="featured-content">
+        <span class="featured-label">Streaming discovery for every fandom</span>
+        <h1 id="featured-title"></h1>
+        <p id="featured-meta"></p>
+        <div class="hero-actions">
+          <button id="featured-action" type="button">Explore sekarang</button>
+          <a id="hero-register" class="hero-secondary" href="register.html">Mulai gratis</a>
+        </div>
+      </div>
+    </section>
+    <div class="container streaming-container">
+      <section class="page-heading" id="catalog-heading">
+        <div>
+          <span class="section-kicker">Discover your next favorite</span>
+          <h2>Explore</h2>
+          <p>Temukan anime, manga, dan drama dalam koleksi FlipPlay.</p>
+        </div>
+      </section>
+      <div id="loading" class="loading-state" hidden>Memuat konten...</div>
+      <div id="status" aria-live="polite"></div>
+      <section id="media-list" class="media-grid"></section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

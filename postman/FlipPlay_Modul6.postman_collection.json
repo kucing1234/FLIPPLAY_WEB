@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "FlipPlay Modul 6 - Frontend API",
+    "description": "Skenario frontend untuk autentikasi, role, halaman media, dan Creator Studio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "userToken", "value": "" },
+    { "key": "creatorToken", "value": "" },
+    { "key": "mediaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "Register success",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"postman-{{$guid}}@example.test\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Register returns 201 and user role', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('user'); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dru@example.test\",\n  \"password\": \"wrong-password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Wrong login returns 401', function () { pm.response.to.have.status(401); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login user",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dru@example.test\",\n  \"password\": \"password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('User login returns token', function () { pm.response.to.have.status(200); pm.collectionVariables.set('userToken', pm.response.json().token); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"11223344\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Creator login returns token', function () { pm.response.to.have.status(200); pm.collectionVariables.set('creatorToken', pm.response.json().token); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Me with token",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Me without token",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/me" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('No token returns 401', function () { pm.response.to.have.status(401); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Logout creator",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "PUBLIC MEDIA",
+      "item": [
+        {
+          "name": "List media",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('List media returns 200', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an('array'); });" ], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "CREATOR STUDIO",
+      "item": [
+        {
+          "name": "List denied for user",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/creator/media" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('User is forbidden', function () { pm.response.to.have.status(403); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List denied without token",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/creator/media" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Guest is unauthorized', function () { pm.response.to.have.status(401); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create media with thumbnail",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "title", "value": "Frontend Test {{$guid}}", "type": "text" },
+              { "key": "type", "value": "anime", "type": "text" },
+              { "key": "genre", "value": "Fantasy", "type": "text" },
+              { "key": "year", "value": "2026", "type": "text" },
+              { "key": "rating", "value": "9.2", "type": "text" },
+              { "key": "episodes", "value": "12", "type": "text" },
+              { "key": "studio", "value": "FlipPlay Studio", "type": "text" },
+              { "key": "thumbnail", "type": "file", "src": [] }
+            ] },
+            "url": "{{baseUrl}}/creator/media"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Create returns 201', function () { pm.response.to.have.status(201); pm.collectionVariables.set('mediaId', pm.response.json().data.id); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create validation failure",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/creator/media" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Invalid create returns 422', function () { pm.response.to.have.status(422); pm.expect(pm.response.json().errors).to.have.property('title'); });" ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Delete media",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creatorToken}}" }], "url": "{{baseUrl}}/creator/media/{{mediaId}}" },
+          "event": [{ "listen": "test", "script": { "exec": [ "pm.test('Delete returns 200', function () { pm.response.to.have.status(200); });" ], "type": "text/javascript" } }]
+        }
+      ]
+    }
+  ]
+}

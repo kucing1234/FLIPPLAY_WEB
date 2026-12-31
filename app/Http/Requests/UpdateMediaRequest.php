@@ -31,6 +31,7 @@ class UpdateMediaRequest extends FormRequest
             'chapters' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'author' => ['sometimes', 'nullable', 'string', 'max:255'],
             'country' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'thumbnail' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
 }

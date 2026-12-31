@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creator Studio - FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">F</span>Creator Studio</a>
+    <nav id="main-nav"></nav>
+  </header>
+  <main class="container">
+    <section class="page-heading">
+      <div>
+        <h1>Kelola Konten</h1>
+        <p>Tambah dan hapus konten FlipPlay dari satu workspace.</p>
+      </div>
+    </section>
+    <div id="loading" class="loading-state" hidden>Memuat data...</div>
+    <div id="form-status" aria-live="polite"></div>
+    <section class="card form-panel">
+      <h2>Tambah konten</h2>
+      <form id="media-form" class="form-grid">
+        <label>Judul
+          <input type="text" name="title">
+        </label>
+        <small class="field-error" data-error="title"></small>
+
+        <label>Tipe
+          <select name="type">
+            <option value="">Pilih tipe</option>
+            <option value="anime">Anime</option>
+            <option value="manga">Manga</option>
+            <option value="drama">Drama</option>
+          </select>
+        </label>
+        <small class="field-error" data-error="type"></small>
+
+        <label>Genre
+          <input type="text" name="genre">
+        </label>
+        <small class="field-error" data-error="genre"></small>
+
+        <label>Tahun
+          <input type="number" name="year">
+        </label>
+        <small class="field-error" data-error="year"></small>
+
+        <label>Rating
+          <input type="number" name="rating" step="0.1" min="0" max="10">
+        </label>
+        <small class="field-error" data-error="rating"></small>
+
+        <label>Episodes
+          <input type="number" name="episodes" min="1">
+        </label>
+        <small class="field-error" data-error="episodes"></small>
+
+        <label>Studio
+          <input type="text" name="studio">
+        </label>
+        <small class="field-error" data-error="studio"></small>
+
+        <label>Chapters
+          <input type="number" name="chapters" min="1">
+        </label>
+        <small class="field-error" data-error="chapters"></small>
+
+        <label>Author
+          <input type="text" name="author">
+        </label>
+        <small class="field-error" data-error="author"></small>
+
+        <label>Country
+          <input type="text" name="country">
+        </label>
+        <small class="field-error" data-error="country"></small>
+
+        <label>Thumbnail
+          <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <small class="field-error" data-error="thumbnail"></small>
+
+        <div class="form-actions">
+          <span>Thumbnail boleh kosong</span>
+          <button type="submit">Tambah konten</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section-heading">
+      <h2>Daftar konten</h2>
+    </section>
+    <section id="studio-list" class="media-grid"></section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>
